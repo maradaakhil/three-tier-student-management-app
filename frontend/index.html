@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Management System</title>
+</head>
+<body>
+    <h1>Student Management System</h1>
+
+    <h3>Add Student</h3>
+
+    <input id="name" placeholder="Student Name">
+    <input id="age" type="number" placeholder="Age">
+
+    <button onclick="addStudent()">Add Student</button>
+
+    <h3>Student Records</h3>
+
+    <button onclick="loadStudents()">Refresh</button>
+
+    <ul id="students"></ul>
+
+    <p id="message"></p>
+
+    <script>
+        async function loadStudents() {
+            const response = await fetch("/api/students");
+            const students = await response.json();
+
+            const list = document.getElementById("students");
+            list.innerHTML = "";
+
+            students.forEach(student => {
+                const item = document.createElement("li");
+                item.textContent =
+                    student.name + " - Age: " + student.age;
+                list.appendChild(item);
+            });
+        }
+
+        async function addStudent() {
+            const name = document.getElementById("name").value;
+            const age = Number(document.getElementById("age").value);
+
+            const response = await fetch("/api/students", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ name, age })
+            });
+
+            const result = await response.json();
+
+            document.getElementById("message").textContent =
+                result.message || result.error;
+
+            if (response.ok) {
+                document.getElementById("name").value = "";
+                document.getElementById("age").value = "";
+                loadStudents();
+            }
+        }
+
+        loadStudents();
+    </script>
+</body>
+</html>
